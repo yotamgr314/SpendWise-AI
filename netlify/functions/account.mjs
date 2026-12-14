@@ -1,0 +1,4 @@
+import {createHandler} from '../../lib/account.mjs';
+import {pgStore} from '../../lib/postgres.mjs';
+let pool;
+export default async request=>{try{if(!process.env.DATABASE_URL)return new Response(JSON.stringify({error:'DATABASE_URL not configured'}),{status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});if(!pool){const {Pool}=await import('pg');pool=new Pool({connectionString:process.env.DATABASE_URL,max:3,connectionTimeoutMillis:5000});}const url=new URL(request.url);return createHandler(pgStore(async(q,p)=>(await pool.query(q,p)).rows),{secure:!['localhost','127.0.0.1'].includes(url.hostname)})(request);}catch{return new Response(JSON.stringify({error:'Account service unavailable'}),{status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})}};
