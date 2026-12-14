@@ -1,6 +1,6 @@
 {
   "name": "spendwise-ai",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,5 +8,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "pg": "8.16.3"
   }
 }

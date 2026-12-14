@@ -2,3 +2,6 @@
 .env.*
 .netlify/
 node_modules/
+
+!.env.example
+.neon
