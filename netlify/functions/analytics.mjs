@@ -1,0 +1,2 @@
+import {analyze} from '../../lib/analytics.mjs';
+export default async request=>{const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});if(request.method!=='POST')return reply({error:'Method not allowed'},405);try{const raw=await request.text();if(raw.length>2000000)return reply({error:'Payload too large'},413);return reply(analyze(JSON.parse(raw)))}catch{return reply({error:'Invalid analytics input'},400)}};

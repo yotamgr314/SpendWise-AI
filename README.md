@@ -16,3 +16,6 @@ Node 22: `npm test`. For local server integration use `npx netlify-cli dev` afte
 - PDF/OCR, then grounded generative AI with consent and no financial identifiers in prompts.
 
 No deployment or account configuration is performed by this package. No secrets included. Netlify build/preview not yet verified.
+
+## 4.2 Analytics milestone
+Branch suggestion: `feature/server-analytics` from reviewed 4.1. POST `/.netlify/functions/analytics` with `{transactions: [{date,merchant,category,amount}], prices: [{date,name,unit,price}]}`. Reports page provides an explicit synthetic-only server preview. Existing local UI analytics remain intact; real personal data should not be submitted before authentication. Forecasts require consecutive months; rolling MAE uses only prior observations. Monthly coverage is not verified, so predictions are experimental. Recurring charges are candidates, not confirmed subscriptions; duplicate flags are not automatic deletions. No database, OCR or LLM added. Run `npm test` and verify Reports server preview in Netlify before merging. No deployment performed.

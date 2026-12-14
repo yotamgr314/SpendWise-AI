@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {analyze,forecast} from '../lib/analytics.mjs';import handler from '../netlify/functions/analytics.mjs';
+const t=(date,amount,merchant='Netflix',category='מנויים')=>({date,amount,merchant,category});
+test('recurrence and increase',()=>{const r=analyze({transactions:[t('2026-01-05',50),t('2026-02-05',50),t('2026-03-05',60)]});assert.equal(r.recurring[0].change,10);assert.equal(r.anomalies[0].type,'recurring_increase');assert.equal(r.trends[0].percent,20)});
+test('duplicate is flagged not removed',()=>{const x=t('2026-01-01',50);const r=analyze({transactions:[x,x]});assert.equal(r.monthly[0].value,100);assert.equal(r.anomalies[0].type,'possible_duplicate')});
+test('prices separate units and calculate historical error',()=>{const prices=[1,2,3,4].map((n)=>({name:'Milk',unit:'L',date:`2026-0${n}-01`,price:n+5}));prices.push({...prices[0],unit:'2L'});const r=analyze({prices});assert.equal(r.priceHistory.length,2);assert.equal(r.priceHistory[0].forecast.prediction,8);assert.equal(r.priceHistory[0].forecast.mae,2)});
+test('missing months prevent prediction',()=>assert.equal(forecast([{month:'2026-01',value:1},{month:'2026-03',value:2},{month:'2026-04',value:3}]).prediction,null));
+test('invalid date or negative amount rejected',()=>{assert.throws(()=>analyze({transactions:[t('2026-02-30',1)]}));assert.throws(()=>analyze({transactions:[t('2026-02-01',-1)]}))});
+test('empty input has no forecast',()=>assert.equal(analyze().expenseForecast.prediction,null));
+test('HTTP validates method and payload',async()=>{assert.equal((await handler(new Request('http://localhost'))).status,405);assert.equal((await handler(new Request('http://localhost',{method:'POST',body:'{}'}))).status,200);assert.equal((await handler(new Request('http://localhost',{method:'POST',body:'bad'}))).status,400)});
